@@ -1,5 +1,6 @@
 package com.wanderaTech.cart_service.Controller;
 
+import com.wanderaTech.cart_service.CartDto.CartItemResponse;
 import com.wanderaTech.cart_service.CartDto.CartRequest;
 import com.wanderaTech.cart_service.Model.CartItem;
 import com.wanderaTech.cart_service.service.CartServiceImplementation;
@@ -16,36 +17,36 @@ import java.util.List;
 public class CartController {
     private final CartServiceImplementation  cartServiceImplementation;
 
-    @PostMapping("/{customerId}")
+    @PostMapping("/addItem")
     @ResponseStatus(HttpStatus.OK)
     public String addToCart(
-            @PathVariable String customerId,
+            @RequestHeader("X-User-Id") String userId,
             @Valid @RequestBody CartRequest cartRequest) {
 
-        cartServiceImplementation.addItemToCart(customerId, cartRequest);
+        cartServiceImplementation.addItemToCart(userId, cartRequest);
         return "Product added to cart";
     }
-    @GetMapping("/{customerId}")
-    public List<CartItem> getCart(@PathVariable String customerId) {
+    @GetMapping("/get/cartItem")
+    public List<CartItem> getCart(@RequestHeader("X-User-Id") String userId ) {
 
-        return cartServiceImplementation.getCustomerCart(customerId);
+        return cartServiceImplementation.getCustomerCart(userId);
     }
 
-    @DeleteMapping("/{customerId}/{productId}")
+    @DeleteMapping("/{productId}")
     @ResponseStatus(HttpStatus.OK)
     public String removeItem(
-            @PathVariable String customerId,
+            @RequestHeader("X-User-Id") String userId,
             @PathVariable String productId) {
 
-        cartServiceImplementation.removeItemFromCart(customerId,productId);
+        cartServiceImplementation.removeItemFromCart(userId,productId);
         return ("Item removed from cart");
     }
 
-    @DeleteMapping("/{customerId}")
+    @DeleteMapping("/delete")
     @ResponseStatus(HttpStatus.OK)
-    public String clearCart(@PathVariable String customerId) {
+    public String clearCart(@RequestHeader("X-User-Id") String userId) {
 
-        cartServiceImplementation.clearCartItems(customerId);
+        cartServiceImplementation.clearCartItems(userId);
         return ("Cart cleared");
     }
 }
