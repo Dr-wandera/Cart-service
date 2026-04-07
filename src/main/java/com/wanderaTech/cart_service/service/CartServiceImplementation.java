@@ -30,9 +30,9 @@ public class CartServiceImplementation implements CartServiceInterface {
     }
 
     @Override
-    public String addItemToCart(String customerId, CartRequest cartRequest) {
+    public String addItemToCart(String userId, CartRequest cartRequest) {
 
-        String key = getCartKey(customerId);
+        String key = getCartKey(userId);
 
         // Fetch product details from product-service (webClient)
         ProductResponse product =
@@ -48,6 +48,7 @@ public class CartServiceImplementation implements CartServiceInterface {
             throw new RuntimeException("Product not found");
         }
 
+        //save item to database (redis)
         HashOperations<String, String, CartItem> hashOps =
                 redisTemplate.opsForHash();
 
@@ -76,10 +77,11 @@ public class CartServiceImplementation implements CartServiceInterface {
         return key;
     }
 
+    //get all cart item added to cart
     @Override
-    public List<CartItem> getCustomerCart(String customerId) {
+    public List<CartItem> getCustomerCart(String userId) {
 
-        String key = getCartKey(customerId);
+        String key = getCartKey(userId);
 
         HashOperations<String, String, CartItem> hashOps =
                 redisTemplate.opsForHash();
@@ -87,16 +89,18 @@ public class CartServiceImplementation implements CartServiceInterface {
         return new ArrayList<>(hashOps.values(key));
     }
 
+    //remove a product from cart
     @Override
-    public void removeItemFromCart(String customerId, String productId) {
+    public void removeItemFromCart(String userId, String productId) {
 
-        String key = getCartKey(customerId);
+        String key = getCartKey(userId);
         redisTemplate.opsForHash().delete(key, productId);
     }
 
-    @Override
-    public void clearCartItems(String customerId) {
 
-        redisTemplate.delete(getCartKey(customerId));
+    @Override
+    public void clearCartItems(String userId) {
+
+        redisTemplate.delete(getCartKey(userId));
     }
 }
